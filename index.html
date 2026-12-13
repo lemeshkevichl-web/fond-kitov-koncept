@@ -87,6 +87,11 @@ section{padding:var(--sec) 0}
 .partners{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:56px;padding-top:24px;border-top:1px solid rgba(14,38,48,.2);font-family:var(--serif);font-size:20px;color:#24404A}
 .partners em{font-family:var(--sans);font-style:normal;font-size:14px;color:#4D6870;width:100%}
 
+.kit{background:radial-gradient(120% 90% at 85% 40%,#14506A 0%,#0A2A36 55%,#03121A 100%);overflow:hidden}
+.kit-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+.kit-img{position:relative;margin:0}
+.kit-img img{width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:28px 28px 28px 6px}
+.kit-img figcaption{position:absolute;left:18px;bottom:18px;background:rgba(3,18,26,.72);backdrop-filter:blur(6px);padding:9px 14px;border-radius:999px;font-size:14px}
 /* как помочь */
 .help-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,5vw,72px);margin-top:48px;align-items:start}
 .give{background:linear-gradient(160deg,#0F3644,#0A2A36);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,3vw,40px)}
@@ -164,6 +169,7 @@ footer a:hover{color:var(--flare)}
 .legal{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--mist);display:grid;gap:8px}
 
 @media (max-width:1020px){
+  .kit-grid{grid-template-columns:1fr}
   .dir-list,.people-grid{grid-template-columns:repeat(2,1fr)}
   .num-grid{grid-template-columns:repeat(2,1fr)}
   .num:nth-child(3){padding-left:0;border-left:0}
@@ -203,6 +209,7 @@ footer a:hover{color:var(--flare)}
     <a class="logo" href="#top" aria-label="Фонд защиты китов, на главную"><img src="img/mark-white.png" alt="">Фонд защиты<br>китов</a>
     <nav class="main" id="nav" aria-label="Разделы">
       <a href="#dela">Что мы делаем</a>
+      <a href="#svoy-kit">Свой кит</a>
       <a href="#pomoch">Помочь</a>
       <a href="#ekspediciya">Экспедиция</a>
       <a href="#lyudi">Люди</a>
@@ -281,6 +288,18 @@ footer a:hover{color:var(--flare)}
       </div>
       <p class="src">Источники: статья фонда «Чистокеан ускоряется», fondwhale.ru, 12.01.2026; тендерное задание фонда PR Battle 2026.</p>
       <div class="partners"><em>Вместе с фондом работают</em>«Чистая Арктика» <span>«Зелёный патруль»</span> <span>КИТОФЕСТ</span> <span>Ассоциация полярников России</span></div>
+    </div>
+  </section>
+
+  <section class="kit" id="svoy-kit">
+    <div class="wrap kit-grid">
+      <div class="kit-text">
+        <h2>Свой кит Баренцева моря</h2>
+        <p class="lead">Выберите горбача Териберки, дайте ему имя и станьте его хранителем от 300 ₽ в месяц. У каждого кита свой рисунок на хвосте, характер, история и голос, а хранитель получает свидетельство и новости о своём ките.</p>
+        <p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-main" href="https://svoy-kit-teriberka.netlify.app" target="_blank" rel="noopener">Выбрать кита</a><a class="btn btn-ghost" href="https://svoy-kit-teriberka.netlify.app/#choose" target="_blank" rel="noopener">Посмотреть всех китов</a></p>
+        <p class="note" style="margin-top:18px">О китах-кандидатах рассказывает рубрика «Знакомство с китами» в соцсетях фонда.</p>
+      </div>
+      <figure class="kit-img"><img src="img/svoy-kit.jpg" alt="Горбатый кит выпрыгивает из воды" loading="lazy"><figcaption>Каждый кит ждёт своего хранителя</figcaption></figure>
     </div>
   </section>
 
@@ -432,14 +451,11 @@ nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open')
 
 // песня и волна
 const au=document.getElementById('song'),sb=document.getElementById('songBtn'),ic=document.getElementById('songIcon'),cv=document.getElementById('wave'),cx=cv.getContext('2d');
-let an=null,data=null,playing=false;
-sb.onclick=async()=>{
-  if(!playing){
-    if(!an){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const s=ac.createMediaElementSource(au);an=ac.createAnalyser();an.fftSize=1024;s.connect(an);an.connect(ac.destination);data=new Uint8Array(an.fftSize);window._ac=ac}catch(e){}}
-    if(window._ac&&window._ac.state==='suspended')await window._ac.resume();
-    await au.play();playing=true;ic.setAttribute('d','M7 5h4v14H7zM13 5h4v14h-4z');sb.setAttribute('aria-pressed','true');sb.setAttribute('aria-label','Выключить песню горбача');
-  }else{au.pause();playing=false;ic.setAttribute('d','M8 5v14l11-7z');sb.setAttribute('aria-pressed','false');sb.setAttribute('aria-label','Включить песню горбача')}
-};
+let playing=false;
+function setUI(on){playing=on;ic.setAttribute('d',on?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z');sb.setAttribute('aria-pressed',on);sb.setAttribute('aria-label',on?'Выключить песню горбача':'Включить песню горбача')}
+sb.onclick=()=>{if(playing){au.pause();setUI(false);return}
+  au.volume=.9;au.play().then(()=>setUI(true)).catch(()=>{sb.nextElementSibling.nextElementSibling.textContent='Звук не включился, нажмите ещё раз'})};
+au.onpause=()=>setUI(false);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function draw(t){
   const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;
@@ -448,8 +464,8 @@ function draw(t){
   cx.lineWidth=2;cx.strokeStyle=playing?'#F29B4B':'rgba(238,245,244,.55)';cx.beginPath();
   for(let x=0;x<=w;x+=2){
     let y;
-    if(playing&&an){an.getByteTimeDomainData(data);const i=Math.floor(x/w*(data.length-1));y=h/2+(data[i]-128)/128*h*1.6}
-    else{const k=still?0:t/900;y=h/2+Math.sin(x/34+k)*4*Math.sin(x/w*Math.PI)+Math.sin(x/11-k*1.7)*1.5*Math.sin(x/w*Math.PI)}
+    const k=still?0:t/(playing?380:900),env=Math.sin(x/w*Math.PI),amp=playing?(9+5*Math.sin(t/700)):4;
+    y=h/2+Math.sin(x/34+k)*amp*env+Math.sin(x/11-k*1.7)*(playing?4:1.5)*env
     x?cx.lineTo(x,y):cx.moveTo(x,y)
   }
   cx.stroke();requestAnimationFrame(draw)
